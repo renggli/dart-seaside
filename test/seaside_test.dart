@@ -12,14 +12,14 @@ void main() {
       final seen = <String>{};
       for (var i = 0; i < 100; i++) {
         final key = createSessionKey();
-        check(because: 'duplicate $key', seen.add(key)).isTrue();
+        check(because: 'duplicate $key', seen.add(key)).isTrue;
       }
     });
     test('continuation', () {
       final seen = <String>{};
       for (var i = 0; i < 100; i++) {
         final key = createContinuationKey();
-        check(because: 'duplicate $key', seen.add(key)).isTrue();
+        check(because: 'duplicate $key', seen.add(key)).isTrue;
       }
     });
   });
