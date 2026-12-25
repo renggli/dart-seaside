@@ -15,15 +15,15 @@ permissions:
   contents: read
 
 jobs:
-  build:
-    name: "Dart CI"
+  analyze:
+    name: "Analyze & Format"
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/cache@v5
+      - uses: actions/cache@v6
         with:
           path: "~/.pub-cache/hosted"
           key: "os:ubuntu-latest;pub-cache-hosted;dart:stable"
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: dart-lang/setup-dart@v1
       - name: "Dependencies"
         run: dart pub upgrade --no-precompile
@@ -31,5 +31,27 @@ jobs:
         run: dart analyze --fatal-infos .
       - name: "Dart Formatter"
         run: dart format --output=none --set-exit-if-changed .
-      - name: "VM Tests"
-        run: dart test --platform vm
+  test:
+    name: "Test (${{ matrix.name }})"
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: "VM"
+            args: "--platform vm"
+          - name: "Chrome JS"
+            args: "--platform chrome"
+          - name: "Chrome Wasm"
+            args: "--platform chrome -c dart2wasm"
+    steps:
+      - uses: actions/cache@v6
+        with:
+          path: "~/.pub-cache/hosted"
+          key: "os:ubuntu-latest;pub-cache-hosted;dart:stable"
+      - uses: actions/checkout@v7
+      - uses: dart-lang/setup-dart@v1
+      - name: "Dependencies"
+        run: dart pub upgrade --no-precompile
+      - name: "Run Tests"
+        run: dart test ${{ matrix.args }}
